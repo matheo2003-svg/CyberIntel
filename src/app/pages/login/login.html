@@ -1,0 +1,119 @@
+<div class="min-h-screen flex items-center justify-center bg-[#0f0f13] px-4 py-8 relative overflow-hidden font-sans">
+
+  <!-- Glow effects -->
+  <div class="absolute rounded-full pointer-events-none w-96 h-96 -top-20 -right-16"
+       style="background: radial-gradient(circle, rgba(83,74,183,0.28) 0%, transparent 70%)"></div>
+  <div class="absolute rounded-full pointer-events-none w-64 h-64 -bottom-16 -left-10"
+       style="background: radial-gradient(circle, rgba(29,158,117,0.18) 0%, transparent 70%)"></div>
+
+  <!-- Card -->
+  <div class="relative w-full max-w-sm rounded-2xl p-10 backdrop-blur-md"
+       style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.12)">
+
+    <!-- Brand -->
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+           style="background: linear-gradient(135deg, #7F77DD, #1D9E75)">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 18 18" fill="none">
+          <path d="M9 2L14.5 5.25V11.75L9 15L3.5 11.75V5.25L9 2Z"
+            stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="9" cy="8.5" r="2" fill="white" opacity="0.8"/>
+        </svg>
+      </div>
+      <span class="text-white text-lg tracking-wide" style="font-family: 'DM Serif Display', serif">CyberIntelli</span>
+    </div>
+
+    <!-- Heading -->
+    <h1 class="text-white m-0 mb-1 leading-tight text-[28px]"
+        style="font-family: 'DM Serif Display', serif">Welcome back</h1>
+    <p class="text-sm font-light mb-8" style="color: rgba(255,255,255,0.45)">
+      Sign in to continue to your workspace
+    </p>
+
+    <form (ngSubmit)="login()" #loginForm="ngForm">
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage"
+           class="flex items-center gap-3 rounded-xl px-4 py-3 mb-5 text-sm"
+           style="background: rgba(239,68,68,0.1); border: 0.5px solid rgba(239,68,68,0.3)">
+        <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+        <span class="text-red-400">{{ errorMessage }}</span>
+      </div>
+
+      <!-- Email -->
+      <div class="mb-5">
+        <label class="block mb-1.5 font-medium uppercase tracking-widest text-[11px]"
+               style="color: rgba(255,255,255,0.4)">Email</label>
+        <input
+          type="email"
+          placeholder="you@example.com"
+          [(ngModel)]="email"
+          name="email"
+          required
+          class="w-full rounded-xl px-3.5 py-3 text-sm text-white outline-none transition-all duration-200"
+          style="background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.14)"
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="mb-1">
+        <label class="block mb-1.5 font-medium uppercase tracking-widest text-[11px]"
+               style="color: rgba(255,255,255,0.4)">Password</label>
+        <input
+          type="password"
+          placeholder="••••••••"
+          [(ngModel)]="password"
+          name="password"
+          required
+          class="w-full rounded-xl px-3.5 py-3 text-sm text-white outline-none transition-all duration-200"
+          style="background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.14)"
+        />
+      </div>
+
+      <!-- Forgot -->
+      <div class="text-right mb-6 mt-2">
+        <span routerLink="/forgot-password"
+              class="text-xs cursor-pointer transition-colors duration-200 hover:opacity-100"
+              style="color: rgba(127,119,221,0.85)">
+          Forgot password?
+        </span>
+      </div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        [disabled]="loginForm.invalid || isLoading"
+        class="w-full py-3.5 rounded-xl text-white text-sm font-medium tracking-wide border-none
+               cursor-pointer transition-all duration-200 hover:-translate-y-px hover:opacity-90
+               active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed
+               flex items-center justify-center gap-2"
+        style="background: linear-gradient(135deg, #7F77DD, #534AB7)">
+
+        <!-- Spinner -->
+        <svg *ngIf="isLoading"
+             class="w-4 h-4 animate-spin"
+             fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10"
+                  stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+
+        {{ isLoading ? 'Signing in...' : 'Sign in' }}
+      </button>
+
+    </form>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-3 my-6">
+      <span class="flex-1" style="height: 0.5px; background: rgba(255,255,255,0.1)"></span>
+      <span class="text-xs" style="color: rgba(255,255,255,0.3)">login if authorized</span>
+      <span class="flex-1" style="height: 0.5px; background: rgba(255,255,255,0.1)"></span>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,272 @@
+<div class="min-h-screen bg-[#0f0f13] px-6 py-8 relative overflow-hidden font-sans">
+
+  <!-- Background glows -->
+  <div class="absolute rounded-full pointer-events-none w-[500px] h-[500px] -top-32 -right-32"
+       style="background: radial-gradient(circle, rgba(83,74,183,0.15) 0%, transparent 70%)"></div>
+  <div class="absolute rounded-full pointer-events-none w-72 h-72 bottom-0 left-0"
+       style="background: radial-gradient(circle, rgba(29,158,117,0.12) 0%, transparent 70%)"></div>
+
+  <!-- Header -->
+  <div class="relative z-10 flex items-center justify-between mb-10">
+    <div>
+      <p class="text-xs font-medium uppercase tracking-widest mb-1"
+         style="color: rgba(255,255,255,0.35)">Overview</p>
+      <h1 class="text-white text-3xl font-bold tracking-tight">Dashboard</h1>
+    </div>
+    <div class="flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium"
+         style="background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5)">
+      <span class="w-1.5 h-1.5 rounded-full animate-pulse inline-block"
+            [ngClass]="isLoading ? 'bg-yellow-400' : 'bg-emerald-400'"></span>
+      {{ isLoading ? 'Loading...' : 'Live' }}
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="relative z-10 flex items-center justify-center py-32">
+    <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24"
+         style="color: rgba(127,119,221,0.7)">
+      <circle class="opacity-25" cx="12" cy="12" r="10"
+              stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+    </svg>
+  </div>
+
+  <!-- Dashboard Content — shown only when data is loaded -->
+  <div *ngIf="!isLoading">
+
+    <!-- Stat Cards -->
+    <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+
+      <!-- Total -->
+      <div class="rounded-2xl p-6 flex flex-col justify-between min-h-[140px] transition-all duration-300 hover:-translate-y-1 cursor-default"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.4)">Total Incidents</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+               style="background: rgba(239,68,68,0.15)">
+            <svg class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+          </div>
+        </div>
+        <p class="text-4xl font-bold text-red-400">{{ totalIncidents }}</p>
+        <p class="text-xs mt-2" style="color: rgba(255,255,255,0.3)">All recorded incidents</p>
+      </div>
+
+      <!-- Open -->
+      <div class="rounded-2xl p-6 flex flex-col justify-between min-h-[140px] transition-all duration-300 hover:-translate-y-1 cursor-default"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.4)">Open</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+               style="background: rgba(234,179,8,0.15)">
+            <svg class="w-4 h-4 text-yellow-400" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+        </div>
+        <p class="text-4xl font-bold text-yellow-400">{{ openIncidents }}</p>
+        <p class="text-xs mt-2" style="color: rgba(255,255,255,0.3)">Awaiting action</p>
+      </div>
+
+      <!-- Resolved -->
+      <div class="rounded-2xl p-6 flex flex-col justify-between min-h-[140px] transition-all duration-300 hover:-translate-y-1 cursor-default"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.4)">Resolved</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+               style="background: rgba(34,197,94,0.15)">
+            <svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+        </div>
+        <p class="text-4xl font-bold text-green-400">{{ resolvedIncidents }}</p>
+        <p class="text-xs mt-2" style="color: rgba(255,255,255,0.3)">Successfully closed</p>
+      </div>
+
+      <!-- Pending -->
+      <div class="rounded-2xl p-6 flex flex-col justify-between min-h-[140px] transition-all duration-300 hover:-translate-y-1 cursor-default"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.4)">Pending</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+               style="background: rgba(249,115,22,0.15)">
+            <svg class="w-4 h-4 text-orange-400" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+        </div>
+        <p class="text-4xl font-bold text-orange-400">{{ pendingIncidents }}</p>
+        <p class="text-xs mt-2" style="color: rgba(255,255,255,0.3)">In progress</p>
+      </div>
+
+    </div>
+
+    <!-- Charts — only shown if there is data -->
+    <div *ngIf="totalIncidents > 0; else noData"
+         class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <div class="rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest mb-0.5"
+               style="color: rgba(255,255,255,0.35)">Breakdown</p>
+            <h3 class="text-white font-semibold text-base">Status Distribution</h3>
+          </div>
+          <div class="w-2 h-2 rounded-full bg-violet-400"></div>
+        </div>
+        <canvas id="statusChart"></canvas>
+      </div>
+
+      <div class="rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest mb-0.5"
+               style="color: rgba(255,255,255,0.35)">Analytics</p>
+            <h3 class="text-white font-semibold text-base">Incident Types</h3>
+          </div>
+          <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+        </div>
+        <canvas id="typeChart"></canvas>
+      </div>
+
+    </div>
+
+    <!-- No data state -->
+    <ng-template #noData>
+      <div class="relative z-10 rounded-2xl flex flex-col items-center justify-center py-16 gap-3"
+           style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08)">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center"
+             style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08)">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
+               style="color: rgba(255,255,255,0.2)">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <p class="text-sm" style="color: rgba(255,255,255,0.25)">No incidents yet — charts will appear here</p>
+      </div>
+    </ng-template>
+
+  </div>
+
+  <!-- AI Predictions -->
+<div class="relative z-10 mt-4 rounded-2xl p-6"
+     style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <p class="text-xs font-medium uppercase tracking-widest mb-0.5"
+         style="color: rgba(255,255,255,0.35)">PyTorch Model</p>
+      <h3 class="text-white font-semibold text-base">AI Threat Predictions</h3>
+    </div>
+    <div class="flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-medium"
+         style="background: rgba(127,119,221,0.15); color: rgba(127,119,221,0.9)">
+      <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>
+      AI Powered
+    </div>
+  </div>
+
+  <!-- AI Loading -->
+  <div *ngIf="aiLoading" class="flex items-center justify-center py-8">
+    <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"
+         style="color: rgba(127,119,221,0.7)">
+      <circle class="opacity-25" cx="12" cy="12" r="10"
+              stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+    </svg>
+  </div>
+
+  <!-- AI Error -->
+  <div *ngIf="aiError && !aiLoading"
+       class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm"
+       style="background: rgba(239,68,68,0.1); border: 0.5px solid rgba(239,68,68,0.3)">
+    <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24"
+         stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+    </svg>
+    <span class="text-red-400">{{ aiError }}</span>
+  </div>
+
+  <!-- Predictions Grid -->
+  <div *ngIf="!aiLoading && !aiError && predictions.length > 0"
+       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+    <div *ngFor="let p of predictions"
+         class="rounded-xl p-4"
+         style="background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.08)">
+
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm font-medium text-white">{{ p.type }}</span>
+        <span class="text-xs px-2 py-0.5 rounded-full font-medium"
+              [ngClass]="{
+                'bg-red-500/15 text-red-400':    p.mostLikely === 'Open',
+                'bg-green-500/15 text-green-400': p.mostLikely === 'Resolved',
+                'bg-yellow-500/15 text-yellow-400': p.mostLikely === 'Pending'
+              }">
+          {{ p.mostLikely }}
+        </span>
+      </div>
+
+      <!-- Progress bars -->
+      <div class="space-y-2">
+        <div>
+          <div class="flex justify-between text-xs mb-1"
+               style="color: rgba(255,255,255,0.4)">
+            <span>Open</span><span>{{ p.Open }}%</span>
+          </div>
+          <div class="h-1.5 rounded-full overflow-hidden"
+               style="background: rgba(255,255,255,0.06)">
+            <div class="h-full rounded-full bg-red-400 transition-all duration-500"
+                 [style.width.%]="p.Open"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"
+               style="color: rgba(255,255,255,0.4)">
+            <span>Pending</span><span>{{ p.Pending }}%</span>
+          </div>
+          <div class="h-1.5 rounded-full overflow-hidden"
+               style="background: rgba(255,255,255,0.06)">
+            <div class="h-full rounded-full bg-yellow-400 transition-all duration-500"
+                 [style.width.%]="p.Pending"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"
+               style="color: rgba(255,255,255,0.4)">
+            <span>Resolved</span><span>{{ p.Resolved }}%</span>
+          </div>
+          <div class="h-1.5 rounded-full overflow-hidden"
+               style="background: rgba(255,255,255,0.06)">
+            <div class="h-full rounded-full bg-green-400 transition-all duration-500"
+                 [style.width.%]="p.Resolved"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>

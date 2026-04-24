@@ -1,0 +1,262 @@
+<div class="min-h-screen bg-[#0f0f13] px-6 py-8 relative overflow-hidden font-sans">
+
+  <!-- Background glows -->
+  <div class="absolute rounded-full pointer-events-none w-[400px] h-[400px] -top-24 -right-24"
+       style="background: radial-gradient(circle, rgba(83,74,183,0.13) 0%, transparent 70%)"></div>
+  <div class="absolute rounded-full pointer-events-none w-64 h-64 -bottom-16 -left-10"
+       style="background: radial-gradient(circle, rgba(29,158,117,0.1) 0%, transparent 70%)"></div>
+
+  <!-- Page Header -->
+  <div class="relative z-10 mb-8">
+    <p class="text-xs font-medium uppercase tracking-widest mb-1"
+       style="color: rgba(255,255,255,0.35)">Management</p>
+    <h1 class="text-white text-3xl font-bold tracking-tight">Incidents</h1>
+  </div>
+
+  <!-- Success Toast -->
+  <div *ngIf="successMessage"
+       class="relative z-10 flex items-center gap-3 rounded-xl px-4 py-3 mb-5 text-sm"
+       style="background: rgba(34,197,94,0.1); border: 0.5px solid rgba(34,197,94,0.3)">
+    <svg class="w-4 h-4 shrink-0 text-green-400" fill="none" viewBox="0 0 24 24"
+         stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <span class="text-green-400">{{ successMessage }}</span>
+  </div>
+
+  <!-- Error Toast -->
+  <div *ngIf="errorMessage"
+       class="relative z-10 flex items-center gap-3 rounded-xl px-4 py-3 mb-5 text-sm"
+       style="background: rgba(239,68,68,0.1); border: 0.5px solid rgba(239,68,68,0.3)">
+    <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24"
+         stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+    </svg>
+    <span class="text-red-400">{{ errorMessage }}</span>
+  </div>
+
+  <!-- Add / Edit Form — always visible, never blocked by loader -->
+  <div class="relative z-10 rounded-2xl p-6 mb-6"
+       style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+           [ngClass]="editingIncidentId ? 'bg-violet-500/20' : 'bg-emerald-500/20'">
+        <svg *ngIf="editingIncidentId" class="w-3.5 h-3.5 text-violet-400"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+        <svg *ngIf="!editingIncidentId" class="w-3.5 h-3.5 text-emerald-400"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+      </div>
+      <h3 class="text-white font-semibold text-base">
+        {{ editingIncidentId ? 'Edit Incident' : 'Add New Incident' }}
+      </h3>
+    </div>
+
+    <form (ngSubmit)="editingIncidentId ? saveIncident() : addIncident()">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+
+        <div class="flex flex-col gap-1.5">
+  <label class="text-xs font-medium uppercase tracking-widest"
+         style="color: rgba(255,255,255,0.4)">Type</label>
+  <select
+    [(ngModel)]="newIncident.type"
+    name="type"
+    required
+    class="w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-all duration-200 cursor-pointer"
+    style="background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.12)">
+    <option value="" disabled selected style="background: #1a1a24">Select a type</option>
+    <option value="Phishing"   style="background: #1a1a24">Phishing</option>
+    <option value="Malware"    style="background: #1a1a24">Malware</option>
+    <option value="DDoS"       style="background: #1a1a24">DDoS</option>
+    <option value="Ransomware" style="background: #1a1a24">Ransomware</option>
+    <option value="Scamming"   style="background: #1a1a24">Scamming</option>
+    <option value="Other"      style="background: #1a1a24">Other</option>
+  </select>
+</div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-medium uppercase tracking-widest"
+                 style="color: rgba(255,255,255,0.4)">Description</label>
+          <input type="text" placeholder="Brief description"
+            [(ngModel)]="newIncident.description" name="description" required
+            class="w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-all duration-200 placeholder:text-white/20"
+            style="background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.12)"/>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-medium uppercase tracking-widest"
+                 style="color: rgba(255,255,255,0.4)">Status</label>
+          <select [(ngModel)]="newIncident.status" name="status"
+            class="w-full rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-all duration-200 cursor-pointer"
+            style="background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.12)">
+            <option value="Open"     style="background: #1a1a24">Open</option>
+            <option value="Resolved" style="background: #1a1a24">Resolved</option>
+            <option value="Pending"  style="background: #1a1a24">Pending</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="submit"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-white
+                 border-none cursor-pointer transition-all duration-200 hover:opacity-90 hover:-translate-y-px active:scale-[0.98]"
+          [style]="editingIncidentId
+            ? 'background: linear-gradient(135deg, #7F77DD, #534AB7)'
+            : 'background: linear-gradient(135deg, #1D9E75, #0F6E56)'">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path *ngIf="!editingIncidentId" stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            <path *ngIf="editingIncidentId"  stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+          {{ editingIncidentId ? 'Save Changes' : 'Add Incident' }}
+        </button>
+
+        <button *ngIf="editingIncidentId" type="button" (click)="cancelEdit()"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium
+                 border-none cursor-pointer transition-all duration-200 hover:bg-white/10 active:scale-[0.98]"
+          style="color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06)">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Incidents Table -->
+  <div class="relative z-10 rounded-2xl overflow-hidden"
+       style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1)">
+
+    <!-- Table Header -->
+    <div class="flex items-center justify-between px-6 py-4"
+         style="border-bottom: 0.5px solid rgba(255,255,255,0.08)">
+      <h3 class="text-white font-semibold text-base">All Incidents</h3>
+      <span class="text-xs px-2.5 py-1 rounded-full font-medium"
+            style="background: rgba(127,119,221,0.15); color: rgba(127,119,221,0.9)">
+        {{ incidents.length }} total
+      </span>
+    </div>
+
+    <!-- ✅ Loading spinner only covers the table body, form stays usable -->
+    <div *ngIf="isLoading" class="flex items-center justify-center py-16">
+      <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24"
+           style="color: rgba(127,119,221,0.7)">
+        <circle class="opacity-25" cx="12" cy="12" r="10"
+                stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+      </svg>
+    </div>
+
+    <div *ngIf="!isLoading" class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr style="border-bottom: 0.5px solid rgba(255,255,255,0.07)">
+            <th class="px-6 py-3.5 text-left text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.35)">ID</th>
+            <th class="px-6 py-3.5 text-left text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.35)">Type</th>
+            <th class="px-6 py-3.5 text-left text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.35)">Description</th>
+            <th class="px-6 py-3.5 text-left text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.35)">Status</th>
+            <th class="px-6 py-3.5 text-left text-xs font-medium uppercase tracking-widest"
+                style="color: rgba(255,255,255,0.35)">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let incident of incidents"
+              class="transition-all duration-200 hover:bg-white/[0.02]"
+              style="border-bottom: 0.5px solid rgba(255,255,255,0.05)">
+
+            <td class="px-6 py-4">
+              <span class="text-xs font-mono px-2 py-1 rounded-md"
+                    style="color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.05)">
+                #{{ incident.id }}
+              </span>
+            </td>
+
+            <td class="px-6 py-4 text-sm font-medium text-white/80">
+              {{ incident.type }}
+            </td>
+
+            <td class="px-6 py-4 text-sm max-w-xs truncate"
+                style="color: rgba(255,255,255,0.45)">
+              {{ incident.description }}
+            </td>
+
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+                    [ngClass]="{
+                      'bg-red-500/15 text-red-400':       incident.status === 'Open',
+                      'bg-green-500/15 text-green-400':   incident.status === 'Resolved',
+                      'bg-yellow-500/15 text-yellow-400': incident.status === 'Pending'
+                    }">
+                <span class="w-1.5 h-1.5 rounded-full"
+                      [ngClass]="{
+                        'bg-red-400':    incident.status === 'Open',
+                        'bg-green-400':  incident.status === 'Resolved',
+                        'bg-yellow-400': incident.status === 'Pending'
+                      }"></span>
+                {{ incident.status }}
+              </span>
+            </td>
+
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-2">
+                <button (click)="editIncident(incident)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
+                         border-none cursor-pointer transition-all duration-200 hover:bg-violet-500/20 active:scale-95"
+                  style="color: rgba(167,139,250,0.85); background: rgba(167,139,250,0.1)">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                  Edit
+                </button>
+                <button (click)="deleteIncident(incident.id)"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
+                         border-none cursor-pointer transition-all duration-200 hover:bg-red-500/20 active:scale-95"
+                  style="color: rgba(248,113,113,0.85); background: rgba(248,113,113,0.1)">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </td>
+
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="incidents.length === 0">
+            <td colspan="5" class="px-6 py-16 text-center">
+              <div class="flex flex-col items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center"
+                     style="background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08)">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"
+                       style="color: rgba(255,255,255,0.2)">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <p class="text-sm" style="color: rgba(255,255,255,0.25)">No incidents recorded yet</p>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
